@@ -8,7 +8,7 @@
 
 `tachtop` is an all-in-one interactive systems monitor, similar to btop(++), allowing you to observe many aspects of your system in real time. It requires little to no dependencies, as it is very light, allowing you to go from compilation to resource observation very quickly.
 
-The name `tachtop` mainly is an acronym for "**Tach**yon **Top**logical Viewer", getting inspiration from the Tachyon particle, which travels faster than the speed of light.
+The name `tachtop` mainly is an acronym for "**Tach**yon **Top**ological Viewer", getting inspiration from the Tachyon particle, which travels faster than the speed of light.
 
 `tachtop` allows you to observe the following system statistics in real time:
 
