@@ -48,7 +48,7 @@ defaults. To customize it, create
 | Field | Values | Default |
 | --- | --- | --- |
 | `theme` | `tachtop`, `dracula`, `gruvbox`, `nord`, `light` | `tachtop` |
-| `refresh_ms` | 250–60000 | 1500 |
+| `refresh_ms` | 250 – 60000 | 1500 |
 | `temp_unit` | `c` or `f` | `c` |
 
 The file is read from `$XDG_CONFIG_HOME/tachtop/config.json` (usually
@@ -92,7 +92,7 @@ details.
 - If a metric is unavailable (common in containers or virtual machines), the
   rest of the screen keeps working.
 
-### GPU support
+## GPU support
 
 tachtop lists every DRM adapter in `/sys/class/drm`, so hybrid laptops show
 their integrated and discrete GPUs together. The panel appears only when at
@@ -144,6 +144,116 @@ fonts include them).
 support. `TERM=xterm-256color` is a safe fallback. Try the `light` theme on a
 light background.
 
+---
+
+## General Project layout
+What everything does in detail, exluding uneeded/decorative files.
+
+
+## Root directory (tachtop/):
+`Makefile`: Build system for tachtop.
+
+`go.mod`: Name of the module, minimum required Go version, and depedency version.
+
+`go.sum`: Required checksums used to verify dependency integrity.
+
+### Assets/:
+`demo.png`: Demonstration image of tachtop for the `README.md` file.
+
+`Documentation.md`: If you don't know what this is, then how are you reading this file?
+
+### .github/workflows/:
+`ci.yml`: Used to verify integrity of tachtop to ensure nothing is broken.
+
+### cmd/tachtop/: 
+`main.go`: Main entry point for the entirety of tachtop. Consider it an `index.html`, but for Go.
+
+`main_test.go`: Take a wild guess. It tests `main.go`.
+
+### internal/:
+`config/`: Contains files for general tachtop configuration. 
+
+`format/`: Contains files for the format. (insert mind_blown.gif here)
+
+`metrics/`: Contains files for collecting system data and metrics. Who knew?
+
+`theme/`: Contains files for theming. Who knew?
+
+`ui/`: Contains files for the user interface. Who knew?
+
+
+---
+
+## internal/: Internal workings of tachtop
+
+### internal/config/:
+`tachtop.desktop`: Application entry used for desktop installation.
+
+`config.go`: Find and applies specified configuration from `config.json`.
+
+`config_test.go`: Configuration tests.
+
+### internal/format/:
+`format.go`: Converts raw sensor data into logical numbers for display.
+
+`format_rest.go`: Tests conversion mechanism for issues.
+
+### internal/metrics:
+`types.go`: Processes types of data structures such as GPU, CPU, disks, networking, etc.
+
+`collector.go`: Collects system information such as CPU/GPU state, temperature, networking, disk I/O, etc. and sends signals to processes.
+
+`procfs.go`: Reads the current state of /proc for process list and process details.
+
+`gpu.go`: Detects GPU(s) and information, as well as statistics.
+
+`power.go`: Factors in current CPU state and calculates power consumption.
+
+`connections.go`: Reads incoming and outgoing TCP/UDP connections from /proc/net and displays it.
+
+`collector_test.go`: Tests the collector.
+
+`connections_test.go`: Tests for proper connection parsing.
+
+`gpu_test.go`: Tests for proper GPU detection and parsing.
+
+`power_test.go`: Tests for proper power readings.
+
+### internal/theme:
+`theme.go`: File for all the different themes and colors for the gauges and graphs.
+`theme_test.go` Tests for the theming system.
+
+### internal/ui:
+`model.go`: Manages application state, the refresh timer, and keyboard and mouse input.
+
+`view.go`: Draws the screen, including the main panels, help, and process details.
+
+`procs.go`: Handles the process table, including filtering, sorting, selection, and scrolling.
+
+`gpu.go`: Draws the GPU panel.
+
+`layout.go`: Sizes the panels to fit the terminal.
+
+`graph.go`: Draws braille graphs and gauge bars.
+
+`history.go`: Stores recent values for the graphs.
+
+`widgets.go`: Provides shared helpers for boxes, padding, truncation, and text cleaning.
+
+`gpu_test.go`: Tests the GPU panel.
+
+`graph_test.go`: Tests for proper graph drawing.
+
+`history_test.go`: Tests for proper graph history.
+
+`layout_test.go`: Tests for proper panel sizing.
+
+`procs_test.go`: Tests the process table.
+
+`view_test.go`: Tests for proper screen rendering.
+
+`widgets_test.go`: Tests the drawing helpers.
+
 
 ## Development
 
@@ -154,5 +264,7 @@ make test       # go test ./...
 make vet        # go vet ./...
 make fmt        # gofmt
 ```
+
+No AI was involved during the making of tachtop or subsequent files.
 
 Note: This project is mainly made by Reuben Percival.

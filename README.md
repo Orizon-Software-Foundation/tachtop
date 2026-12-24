@@ -3,7 +3,7 @@
 [![CI](https://github.com/Orizon-Software-Foundation/tachtop/actions/workflows/ci.yml/badge.svg)](https://github.com/Orizon-Software-Foundation/tachtop/actions/workflows/ci.yml)
 
 
-![Demonstration of tachtop's abilities](demo.png)
+![Demonstration of tachtop's abilities](Assets/demo.png)
 
 
 `tachtop` is an all-in-one interactive systems monitor, similar to btop(++), allowing you to observe many aspects of your system in real time. It requires little to no dependencies, as it is very light, allowing you to go from compilation to resource observation very quickly.
@@ -22,7 +22,7 @@ The name `tachtop` mainly is an acronym for "**Tach**yon **Top**ological Viewer"
 `tachtop` allows you to adjust and tweak the theme using a JSON config system, making it specially tailored for your needs.
 
 ## Requirements:
-- Linux (data comes from `/proc` and `/sys`).
+- Linux (**optional**, data comes from `/proc` and `/sys`).
 - A terminal of at least **64×22** cells.
 - Go **1.27.1 or newer** to build from source.
 
