@@ -100,7 +100,8 @@ func (m Model) gpuLine(gpu metrics.GPU, width int) string {
 	// Keep enough of the name to identify the adapter before optional
 	// statistics such as VRAM or power are sacrificed.
 	const minNameBudget = 14
-	nameBudget := width - 3 - 2 - statsWidth
+	prefixW := lipgloss.Width(prefix)
+	nameBudget := width - prefixW - 1 - 2 - statsWidth
 	for nameBudget < minNameBudget && len(stats) > 0 {
 		stats = stats[:len(stats)-1]
 		statsWidth = 0
@@ -110,7 +111,7 @@ func (m Model) gpuLine(gpu metrics.GPU, width int) string {
 		if len(stats) > 1 {
 			statsWidth += (len(stats) - 1) * 2
 		}
-		nameBudget = width - 3 - 2 - statsWidth
+		nameBudget = width - prefixW - 1 - 2 - statsWidth
 	}
 	if nameBudget < 1 {
 		nameBudget = 1

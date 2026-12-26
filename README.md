@@ -72,7 +72,7 @@ if not in PATH
 
 Simple as that. Press `?` inside tachtop for the full key list.
 
-Detailed documentation, usages, and troubleshooting steps can be found [here](Documentation.md).
+Detailed documentation, usages, and troubleshooting steps can be found [here](Assets/Documentation.md).
 
 ---
 

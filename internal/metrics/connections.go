@@ -39,14 +39,23 @@ func parseConnFile(path, proto string) ([]Connection, error) {
 			continue // header or blank
 		}
 		fields := strings.Fields(line)
-		if len(fields) < 12 {
+		if len(fields) < 10 {
 			continue
 		}
-		// sl local_address rem_address st tx_queue rx_queue tr ... uid ... inode
+		// sl local_address rem_address st tx_queue:rx_queue tr:tm->when ...
+		// Older/split layouts used separate fields for the pairs, which shifts
+		// the inode index by two. Detect that from the queue field.
+		inodeIndex := 9
+		if !strings.Contains(fields[4], ":") {
+			inodeIndex = 11
+		}
+		if len(fields) <= inodeIndex {
+			continue
+		}
 		local := parseAddr(fields[1])
 		remote := parseAddr(fields[2])
 		state := fields[3]
-		inode, _ := strconv.ParseUint(fields[11], 10, 64)
+		inode, _ := strconv.ParseUint(fields[inodeIndex], 10, 64)
 
 		isTCP := strings.HasPrefix(proto, "tcp")
 		c := Connection{
@@ -88,10 +97,13 @@ func parseAddr(s string) string {
 			b[i], b[j] = b[j], b[i]
 		}
 		ip = net.IPv4(b[0], b[1], b[2], b[3])
-	case 32: // IPv6
+	case 32: // IPv6 (four 32-bit words stored in host byte order)
 		b, err := hex.DecodeString(ipHex)
 		if err != nil || len(b) != 16 {
 			return s
+		}
+		for i := 0; i < len(b); i += 4 {
+			b[i], b[i+1], b[i+2], b[i+3] = b[i+3], b[i+2], b[i+1], b[i]
 		}
 		ip = net.IP(b)
 	default:

@@ -12,6 +12,8 @@ func TestParseAddr(t *testing.T) {
 		{"0100007F:1F90", "127.0.0.1:8080"},
 		{"00000000:0016", "0.0.0.0:22"},
 		{"00000000000000000000000000000000:1F90", "[::]:8080"},
+		{"00000000000000000000000001000000:1F90", "[::1]:8080"},
+		{"471D0E2A002901CAB97FD424427BB1E2:8F5A", "[2a0e:1d47:ca01:2900:24d4:7fb9:e2b1:7b42]:36698"},
 		{"2A032880:F236", "128.40.3.42:62006"},
 		{"garbage", "garbage"},
 	}
@@ -69,6 +71,23 @@ func TestParseConnFile(t *testing.T) {
 	}
 	if conns[1].Remote != "127.0.0.1:4660" || conns[1].State != "ESTABLISHED" {
 		t.Errorf("conn1 = %+v", conns[1])
+	}
+
+	// Real /proc/net/tcp lines combine the queue and timer pairs, so the
+	// inode sits at field 9 rather than 11.
+	combined := dir + "/realtcp"
+	realLine := `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+   0: 00000000:14EB 00000000:0000 0A 00000000:00000000 00:00000000 00000000   974        0 83346 1 0 100 0 0 10 5
+`
+	if err := os.WriteFile(combined, []byte(realLine), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gotReal, err := parseConnFile(combined, "tcp")
+	if err != nil {
+		t.Fatalf("parseConnFile real: %v", err)
+	}
+	if len(gotReal) != 1 || gotReal[0].Inode != 83346 {
+		t.Fatalf("combined-format inode = %+v", gotReal)
 	}
 
 	// Malformed/short lines are skipped.

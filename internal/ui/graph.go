@@ -101,8 +101,11 @@ func RenderGraph(values []float64, width, height int, max float64, ramp []lipglo
 // resample expands or contracts values to exactly n points using linear
 // interpolation, keeping the newest values at the right edge.
 func resample(values []float64, n int) []float64 {
+	if n <= 0 {
+		return nil
+	}
 	out := make([]float64, n)
-	if n <= 0 || len(values) == 0 {
+	if len(values) == 0 {
 		return out
 	}
 	if n == 1 {

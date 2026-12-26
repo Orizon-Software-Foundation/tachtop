@@ -162,6 +162,37 @@ func TestNetLinesFit(t *testing.T) {
 	}
 }
 
+func TestNetLinesShowsConnectionsWhenRoom(t *testing.T) {
+	th, _ := theme.Get("tachtop")
+	m := Model{
+		width:   100,
+		height:  24,
+		pal:     th,
+		hasSnap: true,
+		snap: metrics.Snapshot{
+			NetRx: 1024,
+			NetTx: 512,
+			Networks: []metrics.Network{
+				{Name: "eth0", Rx: 1000, Tx: 2000},
+			},
+			Connections: []metrics.Connection{
+				{Proto: "tcp", Local: "127.0.0.1:8080", Remote: "127.0.0.1:4660", State: "ESTABLISHED"},
+			},
+		},
+		histNet: newSeries(150),
+		netHist: map[string]*series{
+			"eth0": {limit: 150, values: []float64{1, 2, 3}},
+		},
+	}
+	got := plain(strings.Join(m.netLines(100, 16), "\n"))
+	if !strings.Contains(got, "CONNECTIONS") || !strings.Contains(got, "127.0.0.1:8080") {
+		t.Fatalf("connections section not rendered: %q", got)
+	}
+	if lines := m.netLines(100, 16); len(lines) > 14 {
+		t.Fatalf("net lines = %d, want at most inner height 14", len(lines))
+	}
+}
+
 func TestNetPerIfaceGraphs(t *testing.T) {
 	th, _ := theme.Get("tachtop")
 	m := Model{pal: th, netHist: map[string]*series{

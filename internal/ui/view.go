@@ -449,15 +449,22 @@ func (m Model) netLines(w, h int) []string {
 
 	// Graph section: the aggregate graph gets all remaining height. Per-interface
 	// mini-graphs only appear when there is generous space (tall and wide).
+	// The connections section needs four rows, so reserve them before sizing
+	// the graph instead of letting the graph consume the whole panel first.
 	remaining := innerH - len(lines)
-	if remaining >= 2 {
-		usePerIface := remaining >= 6 && innerW >= 55 &&
+	connRows := 0
+	if remaining >= 6 && innerW >= 60 && len(m.snap.Connections) > 0 {
+		connRows = 4
+	}
+	graphH := remaining - connRows
+	if graphH >= 2 {
+		usePerIface := graphH >= 6 && innerW >= 55 &&
 			len(netIfaces) > 0 && len(netIfaces) <= 4
 		if usePerIface {
-			lines = append(lines, m.netPerIfaceGraphs(netIfaces, innerW, remaining)...)
+			lines = append(lines, m.netPerIfaceGraphs(netIfaces, innerW, graphH)...)
 		} else {
 			max := AutoMax(m.histNet.data(), 1024)
-			lines = append(lines, RenderGraph(m.histNet.data(), innerW, remaining, max, m.pal.Ramp)...)
+			lines = append(lines, RenderGraph(m.histNet.data(), innerW, graphH, max, m.pal.Ramp)...)
 		}
 	}
 

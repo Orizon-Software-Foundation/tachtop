@@ -497,11 +497,9 @@ func (c *Collector) disksFromPartitions(parts []disk.PartitionStat) []Disk {
 	}
 
 	sort.SliceStable(out, func(i, j int) bool {
-		if out[i].Mount == "/" {
-			return true
-		}
-		if out[j].Mount == "/" {
-			return false
+		iRoot, jRoot := out[i].Mount == "/", out[j].Mount == "/"
+		if iRoot != jRoot {
+			return iRoot
 		}
 		return out[i].Mount < out[j].Mount
 	})

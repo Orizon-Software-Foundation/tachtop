@@ -96,6 +96,26 @@ func TestLoadRejectsUnknownFields(t *testing.T) {
 	}
 }
 
+func TestLoadRejectsTrailingData(t *testing.T) {
+	for _, data := range []string{
+		`{"theme":"nord"} trailing`,
+		`{"theme":"nord"}{"theme":"dracula"}`,
+		`{"theme":"nord"} null`,
+	} {
+		path := filepath.Join(t.TempDir(), "config.json")
+		if err := os.WriteFile(path, []byte(data), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		cfg, _, err := Load(path)
+		if err == nil {
+			t.Errorf("expected an error for %q", data)
+		}
+		if cfg != Default() {
+			t.Errorf("trailing data should fall back to defaults for %q, got %+v", data, cfg)
+		}
+	}
+}
+
 func TestLoadTrimsTheme(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.json")
 	if err := os.WriteFile(path, []byte(`{"theme":"  nord  "}`), 0o644); err != nil {
