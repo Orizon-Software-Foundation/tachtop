@@ -455,7 +455,7 @@ func hwmonTemp(dir string) float64 {
 	}
 	// temp1 is the edge sensor on most AMD cards; temp2 is junction and can
 	// run much hotter. Prefer temp1, then fall back to the first readable one.
-	if v, ok := readFloat(filepath.Join(dir, "temp1_input")); ok && v > 0 {
+	if v, ok := readFloat(filepath.Join(dir, "temp1_input")); ok && v > 0 && v/1000 < 150 {
 		return v / 1000
 	}
 	matches, _ := filepath.Glob(filepath.Join(dir, "temp*_input"))

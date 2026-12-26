@@ -49,6 +49,10 @@ func TestResample(t *testing.T) {
 			t.Fatalf("identity resample = %v", got)
 		}
 	}
+
+	if got := resample([]float64{1}, -1); len(got) != 0 {
+		t.Fatalf("negative resample length = %d, want 0", len(got))
+	}
 }
 
 func TestAutoMax(t *testing.T) {

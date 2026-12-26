@@ -38,6 +38,16 @@ func TestSeriesRespectsLimit(t *testing.T) {
 	}
 }
 
+func TestSeriesZeroValueAdd(t *testing.T) {
+	var s series
+	s.add(1)
+	s.add(2)
+	got := s.data()
+	if len(got) != 1 || got[0] != 2 {
+		t.Fatalf("zero-value series data = %v", got)
+	}
+}
+
 func TestSeriesNewSeriesZeroLimit(t *testing.T) {
 	s := newSeries(0)
 	if s.limit != 1 {

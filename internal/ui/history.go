@@ -19,12 +19,14 @@ func (s *series) add(v float64) {
 	if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
 		v = 0
 	}
-	if len(s.values) < s.limit {
-		s.values = append(s.values, v)
-		return
+	if s.limit < 1 {
+		s.limit = 1
 	}
-	copy(s.values, s.values[1:])
-	s.values[len(s.values)-1] = v
+	if len(s.values) >= s.limit {
+		copy(s.values, s.values[len(s.values)-s.limit+1:])
+		s.values = s.values[:s.limit-1]
+	}
+	s.values = append(s.values, v)
 }
 
 func (s series) data() []float64 {

@@ -82,6 +82,16 @@ func TestFillAMDUsesProductNameFallback(t *testing.T) {
 	}
 }
 
+func TestHwmonTempRejectsOutOfRange(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "temp1_input"), []byte("200000\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := hwmonTemp(dir); got != 0 {
+		t.Fatalf("hwmonTemp out-of-range = %v, want 0", got)
+	}
+}
+
 func TestReadPpDpm(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "pp_dpm_sclk")
 	body := "0: 500Mhz\n1: 2100Mhz *\n2: 2500Mhz\n"
